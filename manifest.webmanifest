@@ -1,0 +1,16 @@
+{
+  "name": "Hatırlatıcı",
+  "short_name": "Hatırlatıcı",
+  "description": "Sesli not al, tarih ver, iPhone seni uyarsın",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#6750A4",
+  "theme_color": "#6750A4",
+  "lang": "tr",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<title>Hatırlatıcı</title>
+<meta name="theme-color" content="#6750A4">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Hatırlatıcı">
+<style>
+  :root{
+    --purple:#6750A4; --purple2:#7c66c9;
+    --bg:#f6f5fb; --card:#ffffff; --text:#1b1b1f; --sub:#6b6b74;
+    --line:#e6e3f0; --danger:#b3261e;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#121016; --card:#1e1b24; --text:#eae7f0; --sub:#a8a4b3; --line:#2f2b39; }
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body{ margin:0; background:var(--bg); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+  body{ padding:env(safe-area-inset-top) 0 calc(96px + env(safe-area-inset-bottom)); }
+  header{ padding:18px 20px 10px; }
+  header h1{ margin:0; font-size:26px; color:var(--purple); }
+  header .sub{ color:var(--sub); font-size:13px; margin-top:2px; }
+  .wrap{ padding:0 16px; }
+  .section-title{ font-size:12px; font-weight:700; letter-spacing:.5px;
+    text-transform:uppercase; color:var(--sub); margin:20px 6px 8px; }
+  .card{ background:var(--card); border:1px solid var(--line); border-radius:16px;
+    overflow:hidden; }
+  .item{ display:flex; align-items:center; gap:10px; padding:12px 14px;
+    border-bottom:1px solid var(--line); }
+  .item:last-child{ border-bottom:none; }
+  .item .cb{ width:26px; height:26px; border-radius:50%; border:2px solid var(--purple);
+    flex:0 0 auto; display:flex; align-items:center; justify-content:center;
+    color:#fff; font-size:15px; }
+  .item.done .cb{ background:var(--purple); }
+  .item .body{ flex:1; min-width:0; }
+  .item .t{ font-size:16px; word-break:break-word; }
+  .item.done .t{ text-decoration:line-through; color:var(--sub); }
+  .item .meta{ font-size:12px; color:var(--sub); margin-top:2px; display:flex; gap:8px; flex-wrap:wrap; }
+  .chip{ display:inline-flex; align-items:center; gap:4px; background:rgba(103,80,164,.12);
+    color:var(--purple); padding:3px 8px; border-radius:999px; font-size:12px;
+    border:none; cursor:pointer; }
+  .del{ background:none; border:none; color:var(--sub); font-size:20px; padding:6px; cursor:pointer; }
+  .empty{ text-align:center; color:var(--sub); padding:50px 20px; }
+  .today-banner{ background:linear-gradient(135deg,var(--purple),var(--purple2));
+    color:#fff; border-radius:18px; padding:16px; margin:8px 6px 4px; }
+  .today-banner b{ font-size:16px; }
+  .today-banner ul{ margin:10px 0 0; padding-left:18px; font-size:14px; }
+  .today-banner .none{ opacity:.9; font-size:14px; margin-top:6px; }
+
+  .fab{ position:fixed; left:16px; right:16px; bottom:calc(16px + env(safe-area-inset-bottom));
+    height:56px; border:none; border-radius:28px; background:var(--purple); color:#fff;
+    font-size:18px; font-weight:600; box-shadow:0 6px 20px rgba(103,80,164,.4); cursor:pointer; }
+
+  /* Sheet */
+  .backdrop{ position:fixed; inset:0; background:rgba(0,0,0,.45); display:none; z-index:10; }
+  .backdrop.open{ display:block; }
+  .sheet{ position:fixed; left:0; right:0; bottom:0; z-index:11; background:var(--bg);
+    border-radius:20px 20px 0 0; padding:18px 18px calc(20px + env(safe-area-inset-bottom));
+    transform:translateY(100%); transition:transform .22s ease; max-height:92vh; overflow:auto; }
+  .sheet.open{ transform:translateY(0); }
+  .sheet h2{ margin:4px 0 14px; font-size:19px; }
+  label.lbl{ display:block; font-size:12px; font-weight:700; text-transform:uppercase;
+    letter-spacing:.5px; color:var(--sub); margin:16px 2px 6px; }
+  textarea,#dateIn,#timeIn{ width:100%; font-size:17px; padding:12px 14px; border-radius:12px;
+    border:1px solid var(--line); background:var(--card); color:var(--text); font-family:inherit; }
+  textarea{ min-height:64px; resize:none; }
+  .hint{ font-size:12px; color:var(--sub); margin:6px 2px 0; }
+  .row{ display:flex; gap:8px; flex-wrap:wrap; }
+  .btn{ flex:1; min-width:0; padding:12px; border-radius:12px; border:1px solid var(--line);
+    background:var(--card); color:var(--text); font-size:15px; cursor:pointer; }
+  .btn.sel{ background:var(--purple); color:#fff; border-color:var(--purple); }
+  .btn.primary{ background:var(--purple); color:#fff; border:none; font-weight:600; }
+  .btn.ghost{ background:none; }
+  .actions{ display:flex; gap:10px; margin-top:22px; }
+  .actions .btn{ height:52px; font-size:17px; }
+  .linkbtn{ background:none;border:none;color:var(--purple);font-size:13px;cursor:pointer;padding:8px 2px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Hatırlatıcı</h1>
+  <div class="sub">Not al · tarih ver · iPhone seni uyarsın</div>
+</header>
+
+<div class="wrap" id="app"></div>
+
+<button class="fab" id="fab">🎤 Yeni Not</button>
+
+<!-- Capture sheet -->
+<div class="backdrop" id="backdrop"></div>
+<div class="sheet" id="sheet">
+  <h2 id="sheetTitle">Yeni Not</h2>
+
+  <label class="lbl">Not</label>
+  <textarea id="noteIn" placeholder="Yapılacak işi yaz — ya da klavyedeki 🎤 mikrofona basıp söyle"></textarea>
+  <div class="hint">İpucu: klavye açılınca boşluk tuşunun yanındaki mikrofona bas, konuş.</div>
+
+  <label class="lbl">Ne zaman?</label>
+  <div class="row" style="margin-bottom:8px">
+    <button class="btn" id="qToday" type="button">Bugün</button>
+    <button class="btn" id="qTomorrow" type="button">Yarın</button>
+  </div>
+  <input type="date" id="dateIn">
+
+  <label class="lbl">Hatırlatma saati</label>
+  <div class="row" style="align-items:center">
+    <input type="time" id="timeIn" style="flex:2">
+    <button class="btn" id="noTime" type="button" style="flex:1">Saat yok</button>
+  </div>
+  <div class="hint">Saat verirsen kaydettikten sonra "Takvime ekle" ile iPhone tam o saatte seni uyarır.</div>
+
+  <div class="actions">
+    <button class="btn ghost" id="cancelBtn" type="button">Vazgeç</button>
+    <button class="btn primary" id="saveBtn" type="button" style="flex:2">Kaydet</button>
+  </div>
+  <div style="text-align:center;margin-top:6px">
+    <button class="linkbtn" id="deleteBtn" type="button" style="display:none;color:var(--danger)">Bu notu sil</button>
+  </div>
+</div>
+
+<script>
+const KEY = "hatirlatici.tasks.v1";
+const $ = s => document.querySelector(s);
+const pad = n => String(n).padStart(2,"0");
+
+function load(){ try{ return JSON.parse(localStorage.getItem(KEY))||[] }catch(e){ return [] } }
+function save(list){ localStorage.setItem(KEY, JSON.stringify(list)); }
+let tasks = load();
+
+function todayStr(){ const d=new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
+function addDays(str,n){ const d=new Date(str+"T00:00:00"); d.setDate(d.getDate()+n);
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
+
+const AYLAR=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+const GUNLER=["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
+function dayHeader(str){
+  const t=todayStr();
+  if(str===t) return "Bugün";
+  if(str===addDays(t,1)) return "Yarın";
+  const d=new Date(str+"T00:00:00");
+  return `${d.getDate()} ${AYLAR[d.getMonth()]} ${GUNLER[d.getDay()]}`;
+}
+
+/* ---------- render ---------- */
+function render(){
+  const app=$("#app");
+  app.innerHTML="";
+  const t=todayStr();
+
+  // Bugün afişi (sunucusuz "sabah listesi" karşılığı)
+  const todayActive=tasks.filter(x=>!x.done && x.date===t)
+    .sort((a,b)=>(a.time||"99").localeCompare(b.time||"99"));
+  const banner=document.createElement("div");
+  banner.className="today-banner";
+  if(todayActive.length){
+    banner.innerHTML=`<b>Bugünün işleri (${todayActive.length})</b>`+
+      "<ul>"+todayActive.map(x=>`<li>${x.time?x.time+" — ":""}${esc(x.text)}</li>`).join("")+"</ul>";
+  }else{
+    banner.innerHTML=`<b>Bugün</b><div class="none">Bugün için kayıtlı iş yok 🎉</div>`;
+  }
+  app.appendChild(banner);
+
+  if(tasks.length===0){
+    const e=document.createElement("div"); e.className="empty";
+    e.innerHTML="Henüz not yok.<br>Aşağıdaki 🎤 Yeni Not'a bas.";
+    app.appendChild(e); return;
+  }
+
+  const active=tasks.filter(x=>!x.done);
+  const done=tasks.filter(x=>x.done);
+
+  // Geçmiş
+  const past=active.filter(x=>x.date<t).sort(byDateTime);
+  if(past.length) addGroup(app,"Geçmiş",past);
+
+  // Gün gün gelecekler
+  const upcoming=active.filter(x=>x.date>=t);
+  const days=[...new Set(upcoming.map(x=>x.date))].sort();
+  days.forEach(dstr=>{
+    addGroup(app,dayHeader(dstr),upcoming.filter(x=>x.date===dstr).sort(byDateTime));
+  });
+
+  if(done.length) addGroup(app,"Tamamlanan",done);
+}
+function byDateTime(a,b){ return (a.date+ (a.time||"99")).localeCompare(b.date+(b.time||"99")); }
+
+function addGroup(app,title,items){
+  const h=document.createElement("div"); h.className="section-title"; h.textContent=title;
+  app.appendChild(h);
+  const card=document.createElement("div"); card.className="card";
+  items.forEach(x=>card.appendChild(itemEl(x)));
+  app.appendChild(card);
+}
+
+function itemEl(x){
+  const el=document.createElement("div");
+  el.className="item"+(x.done?" done":"");
+  const meta=[];
+  if(x.time && !x.done) meta.push(`<button class="chip" data-ics="${x.id}">⏰ ${x.time} · Takvime ekle</button>`);
+  else if(x.time) meta.push(`<span>⏰ ${x.time}</span>`);
+  el.innerHTML=`
+    <div class="cb" data-toggle="${x.id}">${x.done?"✓":""}</div>
+    <div class="body" data-edit="${x.id}">
+      <div class="t">${esc(x.text)}</div>
+      ${meta.length?`<div class="meta">${meta.join("")}</div>`:""}
+    </div>
+    <button class="del" data-del="${x.id}">×</button>`;
+  return el;
+}
+function esc(s){ return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+/* ---------- interactions ---------- */
+document.addEventListener("click",e=>{
+  const tg=e.target.closest("[data-toggle]");
+  const ed=e.target.closest("[data-edit]");
+  const dl=e.target.closest("[data-del]");
+  const ic=e.target.closest("[data-ics]");
+  if(ic){ e.stopPropagation(); addToCalendar(ic.getAttribute("data-ics")); return; }
+  if(tg){ toggleDone(tg.getAttribute("data-toggle")); return; }
+  if(dl){ removeTask(dl.getAttribute("data-del")); return; }
+  if(ed){ openSheet(ed.getAttribute("data-edit")); return; }
+});
+
+function toggleDone(id){ const x=tasks.find(t=>t.id==id); if(!x)return; x.done=!x.done; save(tasks); render(); }
+function removeTask(id){ tasks=tasks.filter(t=>t.id!=id); save(tasks); render(); }
+
+/* ---------- sheet ---------- */
+let editId=null;
+function openSheet(id){
+  editId=id||null;
+  const x = id ? tasks.find(t=>t.id==id) : null;
+  $("#sheetTitle").textContent = x ? "Notu Düzenle" : "Yeni Not";
+  $("#saveBtn").textContent = x ? "Güncelle" : "Kaydet";
+  $("#noteIn").value = x ? x.text : "";
+  $("#dateIn").value = x ? x.date : todayStr();
+  $("#timeIn").value = x && x.time ? x.time : "";
+  $("#deleteBtn").style.display = x ? "inline" : "none";
+  $("#backdrop").classList.add("open");
+  $("#sheet").classList.add("open");
+  if(!x){ setTimeout(()=>$("#noteIn").focus(), 250); }
+}
+function closeSheet(){ $("#backdrop").classList.remove("open"); $("#sheet").classList.remove("open"); }
+
+$("#fab").onclick=()=>openSheet(null);
+$("#cancelBtn").onclick=closeSheet;
+$("#backdrop").onclick=closeSheet;
+$("#qToday").onclick=()=>{ $("#dateIn").value=todayStr(); };
+$("#qTomorrow").onclick=()=>{ $("#dateIn").value=addDays(todayStr(),1); };
+$("#noTime").onclick=()=>{ $("#timeIn").value=""; };
+
+$("#saveBtn").onclick=()=>{
+  const text=$("#noteIn").value.trim();
+  if(!text){ $("#noteIn").focus(); return; }
+  const date=$("#dateIn").value || todayStr();
+  const time=$("#timeIn").value || null;
+  if(editId){
+    const x=tasks.find(t=>t.id==editId);
+    if(x){ x.text=text; x.date=date; x.time=time; }
+  }else{
+    tasks.push({ id:String(Date.now()), text, date, time, done:false });
+  }
+  save(tasks); closeSheet(); render();
+};
+$("#deleteBtn").onclick=()=>{ if(editId){ removeTask(editId); closeSheet(); } };
+
+/* ---------- iPhone Takvim (ICS) ---------- */
+function icsDate(date,time){ // floating local time -> her yerde o duvar saatinde çalar
+  const [Y,M,D]=date.split("-");
+  const [h,m]=(time||"09:00").split(":");
+  return `${Y}${M}${D}T${pad(h)}${pad(m)}00`;
+}
+function nowStamp(){
+  const d=new Date();
+  return `${d.getUTCFullYear()}${pad(d.getUTCMonth()+1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}${pad(d.getUTCSeconds())}Z`;
+}
+function buildICS({uid,summary,date,time,rrule}){
+  const dt=icsDate(date,time);
+  let ev=[
+    "BEGIN:VEVENT",
+    `UID:${uid}@hatirlatici`,
+    `DTSTAMP:${nowStamp()}`,
+    `DTSTART:${dt}`,
+    "DURATION:PT15M",
+    `SUMMARY:${summary.replace(/\n/g," ")}`,
+  ];
+  if(rrule) ev.push(`RRULE:${rrule}`);
+  ev.push("BEGIN:VALARM","ACTION:DISPLAY",`DESCRIPTION:${summary.replace(/\n/g," ")}`,"TRIGGER:PT0S","END:VALARM","END:VEVENT");
+  return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Hatirlatici//TR","CALSCALE:GREGORIAN",...ev,"END:VCALENDAR"].join("\r\n");
+}
+function openICS(ics){
+  try{
+    const blob=new Blob([ics],{type:"text/calendar"});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement("a");
+    a.href=url; a.target="_blank"; a.rel="noopener";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),4000);
+  }catch(e){
+    window.location.href="data:text/calendar;charset=utf-8,"+encodeURIComponent(ics);
+  }
+}
+function addToCalendar(id){
+  const x=tasks.find(t=>t.id==id); if(!x||!x.time) return;
+  openICS(buildICS({uid:x.id,summary:x.text,date:x.date,time:x.time}));
+}
+
+/* SW */
+if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").catch(()=>{}); }
+
+render();
+</script>
+</body>
+</html>
